@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/Thinklanceai/ai-act-iso42001-crosswalk/main/schema/crosswalk.schema.json",
+  "title": "EU AI Act x ISO/IEC 42001 Crosswalk",
+  "description": "Machine-readable mapping between ISO/IEC 42001:2023 and the EU AI Act (Regulation (EU) 2024/1689). Mirrors the source-verified AEGIS Compliance Bridge: alignments scored, gaps explicit.",
+  "type": "object",
+  "required": ["dataset_version", "ai_act_baseline", "generated", "source_of_truth", "sources", "coverage_disclaimer", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "dataset_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "ai_act_baseline": { "type": "string" },
+    "omnibus_reference": { "type": "string" },
+    "generated": { "type": "string", "format": "date" },
+    "source_of_truth": { "type": "string" },
+    "sources_verified": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "coverage_disclaimer": { "type": "string", "minLength": 50 },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/entry" }
+    }
+  },
+  "definitions": {
+    "entry": {
+      "type": "object",
+      "required": ["id", "iso", "ai_act", "alignment", "note", "status", "last_review"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^m_[a-z_]+$" },
+        "iso": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "required": ["ref", "title"],
+              "additionalProperties": false,
+              "properties": {
+                "ref": { "type": "string" },
+                "title": { "type": "string" }
+              }
+            }
+          ]
+        },
+        "ai_act": {
+          "type": "object",
+          "required": ["ref", "title", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "ref": { "type": "string" },
+            "title": { "type": "string" },
+            "version": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "enum": ["2024/1689", "omnibus-2026-05"] }
+            },
+            "omnibus_impact": { "enum": ["none", "amended", "timeline", "under-review"] }
+          }
+        },
+        "alignment": { "enum": ["high", "partial", "gap"] },
+        "note": { "type": "string", "minLength": 20 },
+        "status": { "enum": ["draft", "source-verified"] },
+        "last_review": { "type": "string", "format": "date" }
+      },
+      "if": {
+        "properties": { "alignment": { "const": "gap" } }
+      },
+      "then": {
+        "properties": { "iso": { "type": "null" } }
+      },
+      "else": {
+        "properties": { "iso": { "type": "object" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "ai-act-iso42001-crosswalk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Open, versioned, machine-readable crosswalk between ISO/IEC 42001 and the EU AI Act",
+  "scripts": {
+    "validate": "node scripts/validate.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}
